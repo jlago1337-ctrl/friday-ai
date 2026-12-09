@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F.R.I.D.A.Y. // Assistant OS</title>
+<style>
+:root{
+  --bg:#030a08;--panel:#071410;--panel2:#091b15;--line:#174c38;
+  --green:#55ffad;--mint:#a2ffd2;--dim:#6b9e83;--amber:#ffc56b;
+  --red:#ff7777;--glow:0 0 18px #36ff9a44, inset 0 0 18px #36ff9a0c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 42%,#0b291c 0%,#04100b 42%,#020705 100%);color:#c7f6dc;font:12px/1.45 "Consolas","SFMono-Regular",monospace;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#2cff9b0b 1px,transparent 1px),linear-gradient(90deg,#2cff9b0b 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 90%,transparent)}
+.topbar{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:26px;padding:0 30px;background:#030a08eF;position:relative;z-index:2}
+.brand{font-size:14px;letter-spacing:4px;color:#e1ffef;min-width:125px}.brand small{display:block;font-size:9px;letter-spacing:2px;color:var(--dim);margin-top:2px}
+nav{display:flex;gap:22px;align-items:center;flex:1;color:#719b84;letter-spacing:1px;font-size:10px}
+nav span{padding:20px 0;white-space:nowrap}nav .active{color:var(--mint);border-bottom:2px solid var(--green);text-shadow:0 0 12px #55ffad88}
+.topright{margin-left:auto;text-align:right;color:#d9ffea;font-size:14px;white-space:nowrap}.topright small{display:block;color:var(--dim);font-size:9px;letter-spacing:1px}
+.layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(420px,1.85fr) minmax(240px,1fr);gap:18px;padding:22px 30px 28px;max-width:1700px;margin:auto;position:relative}
+.column{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:linear-gradient(145deg,#091a13ed,#06100ded);border:1px solid var(--line);box-shadow:var(--glow);position:relative;padding:14px 15px;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,13px 100%,0 calc(100% - 13px));}
+.panel:after{content:"";position:absolute;inset:4px;border:1px solid #2cff9a0b;pointer-events:none}
+.panelhead{display:flex;align-items:center;justify-content:space-between;color:#d8ffea;letter-spacing:1.5px;font-size:10px;margin-bottom:13px}
+.tag{font-size:9px;color:var(--green);border:1px solid #28734f;padding:3px 7px;letter-spacing:1px}
+.tag.warn{color:var(--amber);border-color:#86612e}
+.metric{font-size:26px;color:#dffff0;letter-spacing:1px}.muted{color:var(--dim)}.green{color:var(--green)}.amber{color:var(--amber)}
+.meter{height:6px;background:#173326;margin:6px 0 11px;overflow:hidden}.meter i{height:100%;display:block;background:linear-gradient(90deg,#1a9a61,#73ffc0);box-shadow:0 0 9px #55ffad88}
+.smallrow{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#a8d6bb}
+.schedule-row,.activity-row,.agent-row{display:grid;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #153426;color:#a8cdb7;font-size:10px}
+.schedule-row{grid-template-columns:42px 1fr auto}.schedule-row.current{background:#10332366;color:#e5fff0;padding-left:6px}
+.agent-row{grid-template-columns:58px 1fr auto}.activity-row{grid-template-columns:56px 48px 1fr}
+.center{text-align:center;min-width:0}.greeting{font-family:Arial,sans-serif;font-size:30px;letter-spacing:.5px;color:#dffff0;margin:2px 0 4px}.greeting b{color:var(--green);font-weight:500;text-shadow:0 0 16px #55ffad77}.subgreeting{color:#91b9a1;font-size:11px}
+.core-wrap{height:425px;display:flex;align-items:center;justify-content:center;position:relative}
+.core{width:min(390px,78vw);aspect-ratio:1;position:relative;display:grid;place-items:center;filter:drop-shadow(0 0 18px #3cff9a33)}
+.ring{position:absolute;border-radius:50%;border:1px solid #42fca455}
+.r1{inset:4%;border-width:2px;border-style:dashed;animation:spin 32s linear infinite}
+.r2{inset:12%;border:10px dashed #2dbd7a99;animation:spin 24s linear infinite reverse}
+.r3{inset:21%;border:3px solid #54ffad;box-shadow:0 0 20px #55ffad55,inset 0 0 20px #55ffad22}
+.r4{inset:28%;border:1px dashed #9dffd0;animation:spin 12s linear infinite}
+.core-inner{width:43%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#246b4a 0%,#0b291b 55%,#04100a 75%);border:2px solid #a0ffd0;box-shadow:0 0 30px #55ffad88,inset 0 0 30px #55ffad55;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:1}
+.core-inner .label{font-size:9px;letter-spacing:3px;color:#a8d9bd}.core-inner strong{font-size:34px;color:#e5fff0;letter-spacing:2px}.core-inner small{font-size:9px;color:var(--green);letter-spacing:2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.corner{position:absolute;color:#4c8668;font-size:9px;letter-spacing:2px}.c1{top:18%;left:2%}.c2{top:18%;right:2%}.c3{bottom:16%;left:0}.c4{bottom:16%;right:0}
+.chatpanel{margin-top:-5px;text-align:left;min-height:205px}
+.chatlog{height:115px;overflow:auto;padding:2px 4px 8px;font-size:11px;color:#b9dfc8}
+.chatline{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}.chatline .who{color:var(--green);letter-spacing:1px}.chatline.user .who{color:#e4fff0}
+.chatbar{display:flex;gap:7px;margin-top:8px}.chatbar input{min-width:0;flex:1;background:#020a06;border:1px solid #286847;color:#e4fff0;padding:10px;font:11px monospace;outline:none}.chatbar input:focus{border-color:var(--green);box-shadow:0 0 10px #55ffad33}
+button{background:#103b29;border:1px solid #3aaf73;color:#caffdf;padding:9px 12px;font:10px monospace;letter-spacing:1px;cursor:pointer}button:hover{background:#1a6542;box-shadow:0 0 12px #55ffad55}.mic{width:36px}
+.bottomnote{display:flex;justify-content:space-between;color:#4e8064;font-size:9px;letter-spacing:1px;padding:0 5px}
+.activity-scroll{max-height:210px;overflow:auto}
+@media(max-width:1050px){.layout{grid-template-columns:1fr 1.5fr;padding:18px}.rightcol{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.center{grid-column:2;grid-row:1 / span 2}.leftcol{grid-column:1;grid-row:1 / span 2}.core-wrap{height:390px}}
+@media(max-width:700px){.topbar{padding:0 14px;gap:10px}.topbar nav{display:none}.topright{font-size:12px}.layout{display:flex;flex-direction:column;padding:14px}.center{order:-1}.core-wrap{height:300px}.core{width:285px}.greeting{font-size:24px}.rightcol{display:flex}.column{gap:12px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">F.R.I.D.A.Y.<small>PERSONAL ASSISTANT OS</small></div>
+  <nav><span class="active">◉ OVERVIEW</span><span>◇ ASSISTANT</span><span>▣ SYSTEMS</span><span>⌁ TASKS</span><span>◷ SCHEDULE</span><span>▥ ACTIVITY</span></nav>
+  <div class="topright"><span id="clock">--:--:--</span><small id="date">INITIALIZING LOCAL TIME</small></div>
+</header>
+
+<main class="layout">
+  <section class="column leftcol">
+    <div class="panel">
+      <div class="panelhead">SYSTEM STATUS <span class="tag">NOMINAL</span></div>
+      <div class="smallrow"><span>AI CONNECTION</span><b class="green" id="connection">READY TO CONNECT</b></div>
+      <div class="meter"><i style="width:92%"></i></div>
+      <div class="smallrow"><span>VOICE OUTPUT</span><span class="green">AVAILABLE</span></div>
+      <div class="meter"><i style="width:100%"></i></div>
+      <div class="smallrow"><span>VOICE INPUT</span><span class="green" id="voiceState">STANDBY</span></div>
+      <div class="meter"><i style="width:78%"></i></div>
+      <div class="smallrow"><span>INTERFACE</span><span class="green">ONLINE</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panelhead">TODAY / BRIEFING <span class="tag">LOCAL</span></div>
+      <div class="smallrow"><span>NEXT STEP</span><span class="green">AWAITING YOUR REQUEST</span></div>
+      <div style="margin:12px 0 5px;color:#c7f6dc">Good day. I'm ready when you are.</div>
+      <div class="schedule-row"><span class="muted">01</span><span>Ask me a question</span><span class="muted">READY</span></div>
+      <div class="schedule-row"><span class="muted">02</span><span>Request a summary</span><span class="muted">READY</span></div>
+      <div class="schedule-row"><span class="muted">03</span><span>Plan your next task</span><span class="muted">READY</span></div>
+      <div class="schedule-row"><span class="muted">04</span><span>Use voice chat</span><span class="muted">READY</span></div>
+      <p class="muted" style="font-size:9px;margin:12px 0 0">F.R.I.D.A.Y. will only perform actions that are explicitly connected and authorized.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panelhead">ASSISTANT PULSE <span class="tag">LIVE UI</span></div>
+      <div class="metric"> <span id="uptime">00:00</span></div>
+      <div class="muted" style="font-size:9px;letter-spacing:1px">SESSION UPTIME</div>
+      <div style="height:35px;display:flex;align-items:center;gap:3px;margin:10px 0">
+        <div class="meter" style="flex:1"><i style="width:88%"></i></div>
+        <div class="meter" style="flex:1"><i style="width:64%"></i></div>
+        <div class="meter" style="flex:1"><i style="width:95%"></i></div>
+      </div>
+      <div class="smallrow"><span>CHAT SESSION</span><span class="green" id="messageCount">0 MESSAGES</span></div>
+      <div class="smallrow" style="margin-top:7px"><span>LOCAL INTERFACE</span><span class="green">ACTIVE</span></div>
+    </div>
+  </section>
+
+  <section class="center">
+    <div class="greeting" id="greeting">Good evening, <b>sir.</b></div>
+    <div class="subgreeting">F.R.I.D.A.Y. is online. How may I assist you?</div>
+    <div class="core-wrap">
+      <span class="corner c1">NEURAL LINK</span><span class="corner c2">VOICE ARRAY</span>
+      <span class="corner c3">SYSTEM CORE // F-01</span><span class="corner c4">SECURE SESSION</span>
+      <div class="core">
+        <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div>
+        <div class="core-inner"><span class="label">F.R.I.D.A.Y.</span><strong>AI</strong><small id="coreStatus">STANDING BY</small></div>
+      </div>
+    </div>
+
+    <div class="panel chatpanel">
+      <div class="panelhead">TALK TO F.R.I.D.A.Y. <span class="tag" id="chatStatus">READY</span></div>
+      <div class="chatlog" id="chat">
+        <div class="chatline"><span class="who">F.R.I.D.A.Y. //</span> Good evening. All systems are ready. What can I help you with?</div>
+      </div>
+      <form class="chatbar" id="chatForm">
+        <input id="message" autocomplete="off" placeholder="Type a message to F.R.I.D.A.Y....">
+        <button type="submit">SEND</button>
+        <button type="button" class="mic" id="micButton" title="Voice input">MIC</button>
+      </form>
+    </div>
+    <div class="bottomnote"><span>F.R.I.D.A.Y. // PERSONAL AI INTERFACE</span><span>LOCAL SESSION</span></div>
+  </section>
+
+  <section class="column rightcol">
+    <div class="panel">
+      <div class="panelhead">AI CORE <span class="tag">CONNECTED VIA API</span></div>
+      <div class="metric" style="font-size:23px">F.R.I.D.A.Y.</div>
+      <div class="muted" style="margin:3px 0 14px">Conversational intelligence</div>
+      <div class="smallrow"><span>RESPONSE ENGINE</span><span class="green">OPENAI API</span></div>
+      <div class="meter"><i style="width:100%"></i></div>
+      <div class="smallrow"><span>VOICE SYNTHESIS</span><span class="green">BROWSER</span></div>
+      <div class="meter"><i style="width:100%"></i></div>
+      <div class="smallrow"><span>MEMORY</span><span class="amber">SESSION ONLY</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panelhead">CAPABILITIES <span class="tag">AVAILABLE</span></div>
+      <div class="agent-row"><b>CHAT</b><span>AI conversation</span><span class="green">READY</span></div>
+      <div class="agent-row"><b>VOICE</b><span>Speech input/output</span><span class="green">READY</span></div>
+      <div class="agent-row"><b>BRIEFING</b><span>Summaries & planning</span><span class="green">READY</span></div>
+      <div class="agent-row"><b>TOOLS</b><span>Not yet connected</span><span class="amber">STANDBY</span></div>
+      <p class="muted" style="font-size:9px;margin:10px 0 0">Capabilities shown here describe the interface; external tools require separate setup.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panelhead">RECENT ACTIVITY <span class="tag">THIS SESSION</span></div>
+      <div class="activity-scroll" id="activity">
+        <div class="activity-row"><span class="muted">SYSTEM</span><span class="green">BOOT</span><span>Interface initialized.</span></div>
+        <div class="activity-row"><span class="muted">VOICE</span><span class="green">READY</span><span>Speech features checked.</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const chat = document.getElementById("chat");
+const form = document.getElementById("chatForm");
+const input = document.getElementById("message");
+const status = document.getElementById("chatStatus");
+const coreStatus = document.getElementById("coreStatus");
+const conversation = [];
+let messageCount = 0;
+const startedAt = Date.now();
+
+function updateClock(){
+  const now = new Date();
+  document.getElementById("clock").textContent = now.toLocaleTimeString();
+  document.getElementById("date").textContent = now.toLocaleDateString(undefined,{weekday:"short",day:"2-digit",month:"short",year:"numeric"}).toUpperCase();
+  const seconds = Math.floor((Date.now()-startedAt)/1000);
+  document.getElementById("uptime").textContent =
+    String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+  const hour = now.getHours();
+  document.getElementById("greeting").innerHTML =
+    (hour<12?"Good morning, ":hour<18?"Good afternoon, ":"Good evening, ")+"<b>sir.</b>";
+}
+updateClock(); setInterval(updateClock,1000);
+
+function logActivity(kind, message){
+  const row=document.createElement("div"); row.className="activity-row";
+  const time=document.createElement("span"); time.className="muted"; time.textContent=new Date().toLocaleTimeString();
+  const label=document.createElement("span"); label.className="green"; label.textContent=kind;
+  const detail=document.createElement("span"); detail.textContent=message;
+  row.append(time,label,detail); document.getElementById("activity").prepend(row);
+}
+
+function addLine(who, message, isUser=false){
+  const line=document.createElement("div"); line.className="chatline"+(isUser?" user":"");
+  const label=document.createElement("span"); label.className="who"; label.textContent=who+" // ";
+  const text=document.createTextNode(message);
+  line.append(label,text); chat.appendChild(line); chat.scrollTop=chat.scrollHeight;
+  messageCount++; document.getElementById("messageCount").textContent=messageCount+" MESSAGES";
+}
+
+function speak(message){
+  if(!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(message);
+  utterance.rate=1; utterance.pitch=1.02;
+  window.speechSynthesis.speak(utterance);
+}
+
+form.addEventListener("submit", async (event)=>{
+  event.preventDefault();
+  const message=input.value.trim();
+  if(!message) return;
+  input.value="";
+  addLine("YOU",message,true);
+  conversation.push({role:"user",content:message});
+  status.textContent="PROCESSING"; coreStatus.textContent="THINKING";
+  document.getElementById("connection").textContent="REQUEST IN PROGRESS";
+  logActivity("YOU", "Message sent to F.R.I.D.A.Y.");
+  try{
+    const response=await fetch("/api/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages:conversation.slice(-20)})
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||"AI service unavailable.");
+    const answer=data.reply||"I received an empty response.";
+    conversation.push({role:"assistant",content:answer});
+    addLine("F.R.I.D.A.Y.",answer);
+    logActivity("FRIDAY","Response received.");
+    speak(answer);
+    document.getElementById("connection").textContent="API RESPONDED";
+  }catch(error){
+    addLine("SYSTEM",error.message);
+    logActivity("SYSTEM","AI connection error.");
+    document.getElementById("connection").textContent="CHECK BACKEND";
+  }finally{
+    status.textContent="READY"; coreStatus.textContent="STANDING BY";
+  }
+});
+
+document.getElementById("micButton").addEventListener("click",()=>{
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){addLine("SYSTEM","Voice recognition is not supported in this browser.");return;}
+  const recognition=new Recognition();
+  recognition.lang="en-US"; recognition.interimResults=false;
+  document.getElementById("voiceState").textContent="LISTENING";
+  coreStatus.textContent="LISTENING";
+  recognition.onresult=(event)=>{
+    input.value=event.results[0][0].transcript;
+    form.requestSubmit();
+  };
+  recognition.onerror=()=>{document.getElementById("voiceState").textContent="UNAVAILABLE";coreStatus.textContent="STANDING BY";};
+  recognition.onend=()=>{document.getElementById("voiceState").textContent="STANDBY";if(coreStatus.textContent==="LISTENING")coreStatus.textContent="STANDING BY";};
+  recognition.start();
+});
+</script>
+</body>
+</html>
