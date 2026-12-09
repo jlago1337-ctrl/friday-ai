@@ -1,15 +1,15 @@
-    "You are F.R.I.D.A.Y., a helpful, friendly AI assistant."
-          },
-          {
-            role: "user",
-            content: message
-          }
-        ]
-      });
+ },
+        {
+          role: "user",
+          content: message
+        }
+      ]
+    });
 
     res.json({
       reply: completion.choices[0].message.content
     });
+
   } catch (error) {
     console.error("AI request failed:", error.message);
     res.status(500).json({
